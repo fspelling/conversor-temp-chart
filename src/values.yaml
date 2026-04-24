@@ -1,0 +1,58 @@
+replicaCount: 2
+
+image:
+  repository: fspelling/conversao-temperatura
+  tag: latest
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+resources:
+    requests:
+      cpu: "0.2"
+      memory: 64Mi
+    limits:
+      cpu: "500m"
+      memory: 512Mi
+  
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 50
+  targetMemoryUtilizationPercentage: 
+  
+ingress:
+  enabled: true
+  className: nginx
+  paths:
+    - pathName: /conversao-temperatura
+
+networkPolicy:
+  enabled: true
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+  ingress:
+    - from:
+        - namespaceSelector: 
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+      ports:
+        - port: 8080
+          protocol: TCP

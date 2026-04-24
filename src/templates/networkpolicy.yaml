@@ -1,0 +1,26 @@
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  
+  policyTypes:
+  {{- range .Values.networkPolicy.policyTypes }}
+    - {{ . }}
+  {{- end }}
+
+  {{- if has "Egress" .Values.networkPolicy.policyTypes }}
+  egress:
+    {{ toYaml .Values.networkPolicy.egress | nindent 4 }}
+  {{- end }}
+
+  {{- if has "Ingress" .Values.networkPolicy.policyTypes }}
+  ingress:
+    {{ toYaml .Values.networkPolicy.ingress | nindent 4 }}
+  {{- end }}
+{{- end }}
